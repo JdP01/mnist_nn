@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <cmath> 
+
 #include "components.hpp"
 
 //Generate Random numbers
@@ -72,7 +74,6 @@ void Network::print_biases_and_weights(){
         };
 }
 
-
 std::vector<Matrix> Network::feedforward(Matrix input){ 
 
     std::vector<Matrix> z;
@@ -99,6 +100,23 @@ std::vector<Matrix> Network::feedforward(Matrix input){
     return a;
 };
 
+void Network::main_training_loop(){ 
+    
+}
+
+Matrix sigmoid(Matrix input){ 
+
+    int size = input.m * input.n;
+    double e = std::exp(1.0);
+
+    Matrix output(input.m,input.n); 
+    
+    for(int i = 0; i < size; i++){ 
+        output.matrix[i] = 1/(1+std::exp(-input.matrix[i]));
+    }
+
+    return output;
+};
 
 Matrix::Matrix(int i,int j){
         

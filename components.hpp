@@ -45,6 +45,8 @@ struct Network {
     Network(std::vector<int> size);
 
     std::vector<Matrix> feedforward(Matrix input);
+    
+    void main_training_loop();
 
     void print_biases_and_weights();
 
