@@ -1,0 +1,53 @@
+#include <iostream> 
+#include <string>
+#include <vector>
+#include <random>
+#include <cassert>
+
+#pragma once
+
+struct Matrix{ 
+
+    std::vector<double> matrix;
+
+    int m;
+    int n; 
+    int size;
+
+
+    //Constructor given a number of rows and cols we initialize it with random numbers
+    Matrix(int i,int j);
+
+    void randomize_matrix(std::mt19937 &gen);
+
+    Matrix dot_product(const Matrix &second_matrix);
+    Matrix add_matrix(const Matrix &second_matrix);
+
+    void set_index(int m, int n,double value);
+    double get_index(int row,int col) const;
+
+    void print_matrix();
+    
+
+};
+
+struct Network { 
+
+    std::vector<int> layers; //sizes is a list containing the number of neurons in each layer for n layers [200,30,5] would be a 3 layers
+
+    int num_layers;
+
+    std::vector<Matrix> biases; //n * 1 matrix where we store bias
+    std::vector<Matrix> weights; //m * n matrix where columns is the from nodes and rows are the to nodes
+
+    //Constructor for network initializes biases and weights matrices to random matrices
+
+    Network(std::vector<int> size);
+
+    std::vector<Matrix> feedforward(Matrix input);
+
+    void print_biases_and_weights();
+
+
+
+};
