@@ -7,14 +7,13 @@
 
 int main(){ 
     
-    //Matrix big(10,5);
-    //big.print_matrix();
+    
+    int epochs = 30;
+    int batch_size = 10000;
+    int learning_rate = 0.01;
 
-    //std::vector<int> input = {3,4,3};
-    //Network brain(input);
-//
-    //brain.print_biases_and_weights();
-
+    Network net({20,30,20});
+    net.SGD(training_data, epochs, batch_size, learning_rate);
 
     return 0;
 };

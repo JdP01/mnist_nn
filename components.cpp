@@ -188,6 +188,7 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
 
         update_weights_biases(learning_rate,remaining,prev_nabla_b,prev_nabla_w);
 
+        std::cout<<" epoch "<<i<<" finished "<<std::endl;
     }
 }
 
@@ -218,6 +219,7 @@ void shuffle(std::vector<std::pair<Matrix,Matrix>>& data){
     std::shuffle(data.begin(), data.end(), g);
 
 }
+
 
 //-----------------------------
 //helper functions 
