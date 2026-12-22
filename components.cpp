@@ -137,14 +137,17 @@ void Network::backpropagation(Matrix input, Matrix y){
 }
 
 //Stochastic Gradient Descent
-void Network::SGD(int epoch, int batch_size,){ 
+//excluding test_data input for now, can add later 
+void Network::SGD(std::vector<std::pair<Matrix, Matrix>> training_data, int epochs, int batch_size,double learning_rate){ 
 
     //epoch = number of times we go through all data
 
     //split our data into x batches each of a specific batch_size
 
     /*for i in epochs
-        
+            
+        shuffle data
+
         list batches = data evenly split into batches 
 
         for batch in batches //for every batch in our list of batches
@@ -153,11 +156,34 @@ void Network::SGD(int epoch, int batch_size,){
 
                 run backprop for sample k
 
-                update_weights using error from backprop
+            update_weights using list of errors in batch
     */
+
+    for(int i = 0; i < epochs; i++){ 
+
+        std::vector<std::pair<Matrix,Matrix>> suffled_data = shuffle(training_data);
+
+        //memory inefficient, dont have to actually allocate all of this I can just simulate it in a loop
+        std::vector<std::vector<std::pair<Matrix,Matrix>>> batches = split(shuffled_data);
+        
+
+        
+        for(int j = 0; j < batches[i].size(); j++){ //loop over all batches of data 
+            
+            for(int k = 0; k < batches[i][j]; k++){ 
+
+            }
+
+        }
+    }
 }
 
 void update_weights_biases(){ 
+
+}
+
+std::vector<std::pair<Matrix,Matrix>> shuffle(std::vector<std::pair<Matrix,Matrix>> training_data){ 
+
 
 }
 
