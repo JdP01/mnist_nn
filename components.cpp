@@ -3,6 +3,7 @@
 #include <vector>
 #include <random>
 #include <cmath> 
+#include <utility>
 
 #include "components.hpp"
 
@@ -74,7 +75,7 @@ void Network::print_biases_and_weights(){
         };
 }
 
-std::vector<Matrix> Network::feedforward(Matrix input){ 
+std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix input){ 
 
     std::vector<Matrix> z;
     std::vector<Matrix> a;
@@ -88,7 +89,7 @@ std::vector<Matrix> Network::feedforward(Matrix input){
     for(int i = 0; i < num_layers; i++){ //for every layer
 
         //need to sum matrices, need to figure out new size for matrix every loop
-
+        
         z_i = (weights[i].dot_product(prev));
         z.push_back(z_i.add_matrix(biases[i]));
 
@@ -97,13 +98,38 @@ std::vector<Matrix> Network::feedforward(Matrix input){
         prev = a[i+1];
     };
 
-    return a;
+    return {a,z};
 };
 
-void Network::main_training_loop(){ 
-    
-}
+void Network::main_training_loop(Matrix input, Matrix y){ 
 
+    //feedforward should return (z,a)
+    auto [a,z] = feedforward(input);
+    //backprop here
+
+    //compute final error 
+    std::vector<Matrix> error_delta(num_layers-1);
+
+    //compute partial derivative \partial C / \partial a which can be found with (a - y)
+    Matrix nabla_a_c = a.back().subtract_matrix(y);
+    Matrix sig_prime_z = sigmoid_prime(a.back());// compute sigmoid prime
+    
+    Matrix final_layer_error = nabla_a_c.hadamard_product(sig_prime_z); //full function for error 
+
+    error_delta.back() = final_layer_error;
+
+    //for loop going backwards in layers until first hidden layer 
+    //start at -3 to account for 0 index and avoid separately computed final layer error, 
+    for(int i = num_layers-2; i > 0; i--){    
+        
+        error_delta[i-1] = transpose(weights[i]).dot_product(error_delta[i]).hadamard_product(sigmoid_prime(a[i]));
+    };
+
+    //here we do stochastic gradient descent
+    
+};
+
+//HELPER FUNCTIONS 
 Matrix sigmoid(Matrix input){ 
 
     int size = input.m * input.n;
@@ -117,6 +143,29 @@ Matrix sigmoid(Matrix input){
 
     return output;
 };
+Matrix sigmoid_prime(Matrix a){ //function expects a to already be sigmoid(z)
+
+    Matrix one_matrix(a.m,a.n);
+    int len = a.m * a.n;
+    for(int i =0; i < len; i ++){ //populate matrix with ones
+        one_matrix.matrix[i] = 1;
+    } ;
+
+    return a.hadamard_product(one_matrix.subtract_matrix(a));
+};
+Matrix transpose(Matrix a){ 
+
+    Matrix out(a.n,a.m); //swap height and width 
+
+    for(int i =0; i < a.n; i++){ 
+        for (int j =0; j < a.m; j ++){ 
+            
+            out.set_index(i,j,a.get_index(j,i)); //swap values 
+
+        };
+    };
+    return out;
+}
 
 Matrix::Matrix(int i,int j){
         
@@ -153,7 +202,38 @@ Matrix Matrix::add_matrix(const Matrix &second_matrix){
     };
     return output;
 };
+Matrix Matrix::subtract_matrix(const Matrix &second_matrix){ 
 
+    assert(m == second_matrix.m and n == second_matrix.n); //check matrices are same size
+    
+    Matrix output(m,n);
+
+    for(int i = 0; i < m; i++){ //loop through both matrices and add each value together
+        for(int j =0; j < n; j++){ 
+
+            double sum = get_index(i,j) - second_matrix.get_index(i,j);
+
+            output.set_index(i,j,sum); //insert sum to output matrix
+        };
+    };
+    return output;
+};
+Matrix Matrix::hadamard_product(const Matrix &second_matrix){ 
+
+    assert(m == second_matrix.m and n == second_matrix.n); //check matrices are same size
+    
+    Matrix output(m,n);
+
+    for(int i = 0; i < m; i++){ //loop through both matrices and add each value together
+        for(int j =0; j < n; j++){ 
+
+            double sum = get_index(i,j) * second_matrix.get_index(i,j);
+
+            output.set_index(i,j,sum); //insert sum to output matrix
+        };
+    };
+    return output;
+};
 Matrix Matrix::dot_product(const Matrix &second_matrix){ 
 
         assert(n == second_matrix.m); //ensure valid matrix size
@@ -177,7 +257,6 @@ Matrix Matrix::dot_product(const Matrix &second_matrix){
                     product = first_val*second_val;
                     sum += product;
 
-                    //std::cout<<i<<" "<<j<<" "<<k<<std::endl;
                 };
 
                 //add entry to new matrix in i'th row, k'th col
@@ -196,13 +275,11 @@ void Matrix::set_index(int row, int col,double value){
     int index = row*n + col;
     matrix[index] = value;
 };
-
 double Matrix::get_index(int row,int col) const{ //given (i,j) returns value at that index
 
         int index = row*n + col; //rows by the length of one row + col for offset
         return matrix[index]; 
     };
-
 void Matrix::print_matrix(){ 
 
         std::cout<<" [ ";

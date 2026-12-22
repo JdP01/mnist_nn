@@ -10,10 +10,12 @@ struct Matrix{
 
     std::vector<double> matrix;
 
-    int m;
-    int n; 
-    int size;
+    int m = 0;
+    int n = 0; 
+    int size = 0;
 
+    //default constructor
+    Matrix() = default;
 
     //Constructor given a number of rows and cols we initialize it with random numbers
     Matrix(int i,int j);
@@ -22,6 +24,9 @@ struct Matrix{
 
     Matrix dot_product(const Matrix &second_matrix);
     Matrix add_matrix(const Matrix &second_matrix);
+    Matrix subtract_matrix(const Matrix &second_matrix);
+    Matrix hadamard_product(const Matrix &second_matrix);
+
 
     void set_index(int m, int n,double value);
     double get_index(int row,int col) const;
@@ -44,9 +49,9 @@ struct Network {
 
     Network(std::vector<int> size);
 
-    std::vector<Matrix> feedforward(Matrix input);
-    
-    void main_training_loop();
+    std::pair<std::vector<Matrix>, std::vector<Matrix>> feedforward(Matrix input);
+
+    void main_training_loop(Matrix input, Matrix y);
 
     void print_biases_and_weights();
 
