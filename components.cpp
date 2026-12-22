@@ -17,7 +17,7 @@ double gen_random(std::mt19937 &gen){
     double random_num = dist(gen);
 
     return random_num;
-};
+}
 
 //Constructor for Network initializes biases and weights matrices to random matrices
 Network::Network(std::vector<int> input): layers(input){ 
@@ -36,7 +36,7 @@ Network::Network(std::vector<int> input): layers(input){
             ith_bias.randomize_matrix(gen);
             biases.push_back(ith_bias);
 
-        };
+        }
 
         //INIT WEIGHT VECTORS
         for(int i = 0; i < (num_layers - 1); i ++){
@@ -47,10 +47,11 @@ Network::Network(std::vector<int> input): layers(input){
             Matrix from_to_weights(to,from); //initialize and store a matrix of size to*from
             from_to_weights.randomize_matrix(gen);
             weights.push_back(from_to_weights);
-        };
+        }
+
         std::cout<<"finished network init"<<std::endl;
 
-    };
+    }
 
 void Network::print_biases_and_weights(){ 
 
@@ -63,7 +64,7 @@ void Network::print_biases_and_weights(){
             biases[i].print_matrix();
 
             std::cout<<std::endl<<std::endl;
-        };
+        }
 
         for(int i = 0; i < wts_len; i++){
             
@@ -72,9 +73,14 @@ void Network::print_biases_and_weights(){
             weights[i].print_matrix();
 
             std::cout<<std::endl<<std::endl;
-        };
+        }
 }
 
+//-----------------------------
+//Main Functions For Learning
+//-----------------------------
+
+//Feedforward function
 std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix input){ 
 
     std::vector<Matrix> z;
@@ -96,12 +102,13 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix 
         a.push_back(sigmoid(z[i]));
 
         prev = a[i+1];
-    };
+    }
 
     return {a,z};
-};
+}
 
-void Network::main_training_loop(Matrix input, Matrix y){ 
+//backpropagation
+void Network::backpropagation(Matrix input, Matrix y){ 
 
     //feedforward should return (z,a)
     auto [a,z] = feedforward(input);
@@ -123,13 +130,40 @@ void Network::main_training_loop(Matrix input, Matrix y){
     for(int i = num_layers-2; i > 0; i--){    
         
         error_delta[i-1] = transpose(weights[i]).dot_product(error_delta[i]).hadamard_product(sigmoid_prime(a[i]));
-    };
+    }
 
     //here we do stochastic gradient descent
     
-};
+}
 
-//HELPER FUNCTIONS 
+//Stochastic Gradient Descent
+void Network::SGD(int epoch, int batch_size,){ 
+
+    //epoch = number of times we go through all data
+
+    //split our data into x batches each of a specific batch_size
+
+    /*for i in epochs
+        
+        list batches = data evenly split into batches 
+
+        for batch in batches //for every batch in our list of batches
+
+            for k in batch //for every individual sample k in our batch 
+
+                run backprop for sample k
+
+                update_weights using error from backprop
+    */
+}
+
+void update_weights_biases(){ 
+
+}
+
+//-----------------------------
+//helper functions 
+//-----------------------------
 Matrix sigmoid(Matrix input){ 
 
     int size = input.m * input.n;
@@ -142,17 +176,17 @@ Matrix sigmoid(Matrix input){
     }
 
     return output;
-};
+}
 Matrix sigmoid_prime(Matrix a){ //function expects a to already be sigmoid(z)
 
     Matrix one_matrix(a.m,a.n);
     int len = a.m * a.n;
     for(int i =0; i < len; i ++){ //populate matrix with ones
         one_matrix.matrix[i] = 1;
-    } ;
+    }
 
     return a.hadamard_product(one_matrix.subtract_matrix(a));
-};
+}
 Matrix transpose(Matrix a){ 
 
     Matrix out(a.n,a.m); //swap height and width 
@@ -162,11 +196,14 @@ Matrix transpose(Matrix a){
             
             out.set_index(i,j,a.get_index(j,i)); //swap values 
 
-        };
-    };
+        }
+    }
     return out;
 }
 
+//-----------------------------
+//matrix constructor 
+//-----------------------------
 Matrix::Matrix(int i,int j){
         
         m = i; 
@@ -175,17 +212,19 @@ Matrix::Matrix(int i,int j){
 
         matrix.resize(m*n);
      
-    };
+    }
 
+//-----------------------------
+//matrix helper functions
+//-----------------------------
 void Matrix::randomize_matrix(std::mt19937 &gen){
     
         for(int i = 0; i < size; i++){ 
             double random = gen_random(gen);
             matrix[i] = random;
-        };
+        }
         
-};
-
+}
 Matrix Matrix::add_matrix(const Matrix &second_matrix){ 
 
     assert(m == second_matrix.m and n == second_matrix.n); //check matrices are same size
@@ -198,10 +237,10 @@ Matrix Matrix::add_matrix(const Matrix &second_matrix){
             double sum = get_index(i,j) + second_matrix.get_index(i,j);
 
             output.set_index(i,j,sum); //insert sum to output matrix
-        };
-    };
+        }
+    }
     return output;
-};
+}
 Matrix Matrix::subtract_matrix(const Matrix &second_matrix){ 
 
     assert(m == second_matrix.m and n == second_matrix.n); //check matrices are same size
@@ -214,10 +253,10 @@ Matrix Matrix::subtract_matrix(const Matrix &second_matrix){
             double sum = get_index(i,j) - second_matrix.get_index(i,j);
 
             output.set_index(i,j,sum); //insert sum to output matrix
-        };
-    };
+        }
+    }
     return output;
-};
+}
 Matrix Matrix::hadamard_product(const Matrix &second_matrix){ 
 
     assert(m == second_matrix.m and n == second_matrix.n); //check matrices are same size
@@ -230,10 +269,10 @@ Matrix Matrix::hadamard_product(const Matrix &second_matrix){
             double sum = get_index(i,j) * second_matrix.get_index(i,j);
 
             output.set_index(i,j,sum); //insert sum to output matrix
-        };
-    };
+        }
+    }
     return output;
-};
+}
 Matrix Matrix::dot_product(const Matrix &second_matrix){ 
 
         assert(n == second_matrix.m); //ensure valid matrix size
@@ -257,29 +296,28 @@ Matrix Matrix::dot_product(const Matrix &second_matrix){
                     product = first_val*second_val;
                     sum += product;
 
-                };
+                }
 
                 //add entry to new matrix in i'th row, k'th col
                 product_matrix.set_index(i,k,sum);
 
                 sum = 0;
 
-            };
-        };
+            }
+        }
         
         return product_matrix;
-    };
-        
+    }
 void Matrix::set_index(int row, int col,double value){ 
 
     int index = row*n + col;
     matrix[index] = value;
-};
+}
 double Matrix::get_index(int row,int col) const{ //given (i,j) returns value at that index
 
         int index = row*n + col; //rows by the length of one row + col for offset
         return matrix[index]; 
-    };
+    }
 void Matrix::print_matrix(){ 
 
         std::cout<<" [ ";
@@ -288,10 +326,10 @@ void Matrix::print_matrix(){
             //if new row
             if((i != 0) and (i % n == 0)) { 
                 std::cout<<" ] "<<std::endl<<" [ ";
-            };
+            }
 
             std::cout<<matrix[i]<<" ,";
     
-        };
+        }
         std::cout<<" ]";
-    };
+    }

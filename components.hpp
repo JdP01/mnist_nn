@@ -51,7 +51,9 @@ struct Network {
 
     std::pair<std::vector<Matrix>, std::vector<Matrix>> feedforward(Matrix input);
 
-    void main_training_loop(Matrix input, Matrix y);
+    void backpropagation(Matrix input, Matrix y);
+    void SGD();
+
 
     void print_biases_and_weights();
 
