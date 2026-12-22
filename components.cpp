@@ -4,6 +4,7 @@
 #include <random>
 #include <cmath> 
 #include <utility>
+#include <algorithm>
 
 #include "components.hpp"
 
@@ -108,7 +109,7 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix 
 }
 
 //backpropagation
-void Network::backpropagation(Matrix input, Matrix y){ 
+std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Matrix input, Matrix y){ 
 
     //feedforward should return (z,a)
     auto [a,z] = feedforward(input);
@@ -125,65 +126,96 @@ void Network::backpropagation(Matrix input, Matrix y){
 
     error_delta.back() = final_layer_error;
 
+    std::vector<Matrix> nabla_w(num_layers-1); 
+
     //for loop going backwards in layers until first hidden layer 
-    //start at -3 to account for 0 index and avoid separately computed final layer error, 
+    //start at -2 to account for 0 index and avoid separately computed final layer error, 
     for(int i = num_layers-2; i > 0; i--){    
         
         error_delta[i-1] = transpose(weights[i]).dot_product(error_delta[i]).hadamard_product(sigmoid_prime(a[i]));
+
+        nabla_w[i] = error_delta[i].dot_product(transpose(a[i]));
     }
 
-    //here we do stochastic gradient descent
-    
+    nabla_w[0] = error_delta[0].dot_product(transpose(a[0]));
+
+    return {error_delta,nabla_w};
 }
 
 //Stochastic Gradient Descent
 //excluding test_data input for now, can add later 
-void Network::SGD(std::vector<std::pair<Matrix, Matrix>> training_data, int epochs, int batch_size,double learning_rate){ 
-
-    //epoch = number of times we go through all data
-
-    //split our data into x batches each of a specific batch_size
+void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epochs, int batch_size,double learning_rate){ 
 
     /*for i in epochs
-            
         shuffle data
-
         list batches = data evenly split into batches 
-
         for batch in batches //for every batch in our list of batches
-
             for k in batch //for every individual sample k in our batch 
-
                 run backprop for sample k
-
             update_weights using list of errors in batch
     */
 
+    int data_size = training_data.size();
+
     for(int i = 0; i < epochs; i++){ 
 
-        std::vector<std::pair<Matrix,Matrix>> suffled_data = shuffle(training_data);
+        shuffle(training_data);
 
-        //memory inefficient, dont have to actually allocate all of this I can just simulate it in a loop
-        std::vector<std::vector<std::pair<Matrix,Matrix>>> batches = split(shuffled_data);
+        //initialize prevs and skip loop 0
+        auto[nabla_b,nabla_w] = backpropagation(training_data[0].first,training_data[0].second);
+        std::vector<Matrix> prev_nabla_b = nabla_b;
+        std::vector<Matrix> prev_nabla_w = nabla_w; 
         
-
-        
-        for(int j = 0; j < batches[i].size(); j++){ //loop over all batches of data 
+        for(int j = 1; j < data_size; j++){ //loop over all batches of data 
             
-            for(int k = 0; k < batches[i][j]; k++){ 
-
+            if ((j) % batch_size == 0) { //every synthetic batch we finish we update the weights
+                //update weights
+                update_weights_biases(learning_rate,batch_size,prev_nabla_b,prev_nabla_w);
             }
+            auto[nabla_b,nabla_w] = backpropagation(training_data[j].first,training_data[j].second);
+            
+            //loops below sum all matrices of errors for each corresponding layer  
+            for(int k = 0; k < nabla_b.size(); k++){ 
+                prev_nabla_b[k] = prev_nabla_b[k].add_matrix(nabla_b[k]);
+            }
+            for(int k = 0; k < nabla_w.size(); k++){ 
+                prev_nabla_w[k] = prev_nabla_w[k].add_matrix(nabla_w[k]);
+            }
+        }
+        int remaining = data_size % batch_size; 
 
+        if (remaining == 0) remaining = batch_size; 
+
+        update_weights_biases(learning_rate,remaining,prev_nabla_b,prev_nabla_w);
+
+    }
+}
+
+void Network::update_weights_biases(double learning_rate, int batch_size, std::vector<Matrix>& nabla_b,std::vector<Matrix>& nabla_w){ 
+
+    //find average error for biases
+    for(int i = 0; i < nabla_b.size(); i ++){ //for every matrix in our nabla_b
+        int size = nabla_b[i].size;
+        for(int j = 0; j < size; j++){ //for every value in every matrix, replace it with average
+            biases[i].matrix[j] -= (learning_rate / batch_size) * nabla_b[i].matrix[j];
+            nabla_b[i].matrix[j] = 0; //update matrix for next loop
+        }
+    }
+    //find average error for weights
+    for(int i = 0; i < nabla_w.size(); i ++){ //for every matrix in our nabla_b
+        int size = nabla_w[i].size;
+        for(int j = 0; j < size; j++){ //for every value in every matrix, replace it with average
+            weights[i].matrix[j] -= (learning_rate / batch_size) * nabla_w[i].matrix[j];
+            nabla_w[i].matrix[j] = 0;
         }
     }
 }
 
-void update_weights_biases(){ 
+void shuffle(std::vector<std::pair<Matrix,Matrix>>& data){ 
 
-}
-
-std::vector<std::pair<Matrix,Matrix>> shuffle(std::vector<std::pair<Matrix,Matrix>> training_data){ 
-
+    std::random_device rd;
+    std::mt19937 g(rd());
+    std::shuffle(data.begin(), data.end(), g);
 
 }
 
