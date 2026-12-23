@@ -49,15 +49,15 @@ struct Network {
 
     Network(std::vector<int> size);
 
-    std::pair<std::vector<Matrix>, std::vector<Matrix>> feedforward(Matrix input);
+    std::pair<std::vector<Matrix>, std::vector<Matrix>> feedforward(Matrix& input);
 
-    std::pair<std::vector<Matrix>, std::vector<Matrix>> backpropagation(Matrix input, Matrix y);
+    std::pair<std::vector<Matrix>, std::vector<Matrix>> backpropagation(Matrix& input, Matrix& y);
 
-    void SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epoch, int batch_size,double learning_rate);
+    void SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epochs, int batch_size,double learning_rate,std::vector<std::pair<Matrix, Matrix>>& test_data);
 
     void update_weights_biases(double learning_rate, int batch_size, std::vector<Matrix>& nabla_b,std::vector<Matrix>& nabla_w);
 
-    void evaluate(std::vector<std::pair<Matrix,Matrix>> data);
+    void evaluate(std::vector<std::pair<Matrix,Matrix>>& data);
 
     void print_biases_and_weights();
 

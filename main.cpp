@@ -41,15 +41,13 @@ int main(){
 
     std::cout<<"training data loaded"<<std::endl;
     int epochs = 30;
-    int batch_size = 10000;
+    int batch_size = 10;
     double learning_rate = 3.0;
 
     Network net({784,30,10});
 
     //training_data has to be a vector {input_matrix (784), expected_answer_matrix(10)} 
-    net.SGD(training_data, epochs, batch_size, learning_rate);
-
-    net.evaluate(test_data);
+    net.SGD(training_data, epochs, batch_size, learning_rate,test_data);
 
     return 0;
 };

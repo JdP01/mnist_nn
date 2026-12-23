@@ -7,13 +7,12 @@
 #include <algorithm>
 #include <cassert>
 #include <chrono>
-#include <thread> 
 
 #include "components.hpp"
 
-Matrix sigmoid(Matrix input);
-Matrix sigmoid_prime(Matrix a);
-Matrix transpose(Matrix a);
+Matrix sigmoid(Matrix &input);
+Matrix sigmoid_prime(Matrix &a);
+Matrix transpose(Matrix &a);
 void shuffle(std::vector<std::pair<Matrix,Matrix>>& data);
 
 //Generate Random numbers
@@ -90,7 +89,7 @@ void Network::print_biases_and_weights(){
 //-----------------------------
 
 //Feedforward function
-std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix input){ 
+std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix& input){ 
 
     std::vector<Matrix> z;
     std::vector<Matrix> a;
@@ -117,7 +116,7 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix 
 }
 
 //backpropagation
-std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Matrix input, Matrix y){ 
+std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Matrix& input, Matrix& y){ 
 
     //feedforward should return (z,a)
     auto [a,z] = feedforward(input);
@@ -151,7 +150,7 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Mat
 
 //Stochastic Gradient Descent
 //excluding test_data input for now, can add later 
-void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epochs, int batch_size,double learning_rate){ 
+void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epochs, int batch_size,double learning_rate,std::vector<std::pair<Matrix, Matrix>>& test_data){ 
 
     /*for i in epochs
         shuffle data
@@ -169,7 +168,6 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
 
         //start clock
         auto start = std::chrono::steady_clock::now();
-        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
         
         shuffle(training_data);
 
@@ -203,9 +201,10 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
         //Time keeping
         auto end = std::chrono::steady_clock::now();
         std::chrono::duration<double> elapsed = end - start;
-        std::cout << "Elapsed: " << elapsed.count() << " seconds\n"; // Output: ~1.5
 
-        std::cout<<" epoch "<<i<<" finished "<<std::endl;
+        std::cout<<" epoch "<<i<<" finished in "<<elapsed.count()<<" seconds"<<std::endl;
+        evaluate(test_data);
+
     }
 }
 
@@ -241,7 +240,7 @@ int argmax(const Matrix& m) {
     return max_idx;
 }
 
-void Network::evaluate(std::vector<std::pair<Matrix,Matrix>> data){ 
+void Network::evaluate(std::vector<std::pair<Matrix,Matrix>>& data){ 
 
     int size = data.size();
     double score = 0;
@@ -272,7 +271,7 @@ void shuffle(std::vector<std::pair<Matrix,Matrix>>& data){
 //-----------------------------
 //helper functions 
 //-----------------------------
-Matrix sigmoid(Matrix input){ 
+Matrix sigmoid(Matrix &input){ 
 
     int size = input.m * input.n;
     double e = std::exp(1.0);
@@ -285,7 +284,7 @@ Matrix sigmoid(Matrix input){
 
     return output;
 }
-Matrix sigmoid_prime(Matrix a){ //function expects a to already be sigmoid(z)
+Matrix sigmoid_prime(Matrix &a){ //function expects a to already be sigmoid(z)
 
     Matrix one_matrix(a.m,a.n);
     int len = a.m * a.n;
@@ -295,7 +294,7 @@ Matrix sigmoid_prime(Matrix a){ //function expects a to already be sigmoid(z)
 
     return a.hadamard_product(one_matrix.subtract_matrix(a));
 }
-Matrix transpose(Matrix a){ 
+Matrix transpose(Matrix &a){ 
 
     Matrix out(a.n,a.m); //swap height and width 
 
@@ -358,9 +357,9 @@ Matrix Matrix::subtract_matrix(const Matrix &second_matrix){
     for(int i = 0; i < m; i++){ //loop through both matrices and add each value together
         for(int j =0; j < n; j++){ 
 
-            double sum = get_index(i,j) - second_matrix.get_index(i,j);
+            double diff = get_index(i,j) - second_matrix.get_index(i,j);
 
-            output.set_index(i,j,sum); //insert sum to output matrix
+            output.set_index(i,j,diff); //insert sum to output matrix
         }
     }
     return output;
