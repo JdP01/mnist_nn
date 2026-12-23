@@ -2,43 +2,54 @@
 #include <string>
 #include <vector>
 #include <random>
+#include <fstream>
 #include "components.hpp"
+
+//instream data parser
+std::vector<std::pair<Matrix, Matrix>> load_data(const std::string& img_path, const std::string& lbl_path) {
+    std::ifstream img_file(img_path, std::ios::binary);
+    std::ifstream lbl_file(lbl_path, std::ios::binary);
+
+    std::vector<std::pair<Matrix, Matrix>> data;
+    std::vector<float> pixels(784);
+    unsigned char label;
+
+    while (img_file.read(reinterpret_cast<char*>(pixels.data()), 784 * sizeof(float)) &&
+           lbl_file.read(reinterpret_cast<char*>(&label), 1)) {
+
+        // 1. Convert 784 floats into a 784x1 Matrix
+        Matrix input(784, 1);
+        for (int i = 0; i < 784; i++) {
+            input.matrix[i] = static_cast<double>(pixels[i]);
+        }
+
+        // 2. Convert the single byte label into a 10x1 one-hot Matrix
+        Matrix target(10, 1); // assumed zero-initialized
+        target.matrix[label] = 1.0;
+
+        data.push_back({input, target});
+    }
+
+    return data;
+}
 
 
 int main(){ 
     
-    
+    std::vector<std::pair<Matrix,Matrix>> training_data = load_data("./data/train_images.bin","./data/train_labels.bin");
+    std::vector<std::pair<Matrix,Matrix>> test_data = load_data("./data/test_images.bin","./data/test_labels.bin");
+
+    std::cout<<"training data loaded"<<std::endl;
     int epochs = 30;
     int batch_size = 10000;
-    int learning_rate = 0.01;
+    double learning_rate = 3.0;
 
-    Network net({20,30,20});
+    Network net({784,30,10});
+
+    //training_data has to be a vector {input_matrix (784), expected_answer_matrix(10)} 
     net.SGD(training_data, epochs, batch_size, learning_rate);
+
+    net.evaluate(test_data);
 
     return 0;
 };
-
-
-/* TEST DOT PRODUCT FUNCTION
-
- std::random_device rd;
-    std::mt19937 gen(rd());
-
-
-    Matrix first(3,2);
-    Matrix second(2,3);
-
-    first.randomize_matrix(gen);
-    second.randomize_matrix(gen);
-
-    Matrix product = first.dot_product(second);
-
-    std::cout<<"first matrix: "<<std::endl;
-    first.print_matrix();
-
-    std::cout<<std::endl<<"second matrix: "<<std::endl;
-    second.print_matrix();
-
-    std::cout<<std::endl<<"product matrix: "<<std::endl;
-    product.print_matrix();
-    */

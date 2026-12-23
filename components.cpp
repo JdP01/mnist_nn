@@ -5,8 +5,16 @@
 #include <cmath> 
 #include <utility>
 #include <algorithm>
+#include <cassert>
+#include <chrono>
+#include <thread> 
 
 #include "components.hpp"
+
+Matrix sigmoid(Matrix input);
+Matrix sigmoid_prime(Matrix a);
+Matrix transpose(Matrix a);
+void shuffle(std::vector<std::pair<Matrix,Matrix>>& data);
 
 //Generate Random numbers
 double gen_random(std::mt19937 &gen){
@@ -93,7 +101,7 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix 
 
     a.push_back(input);
 
-    for(int i = 0; i < num_layers; i++){ //for every layer
+    for(int i = 0; i < num_layers-1; i++){ //for every layer
 
         //need to sum matrices, need to figure out new size for matrix every loop
         
@@ -133,7 +141,6 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Mat
     for(int i = num_layers-2; i > 0; i--){    
         
         error_delta[i-1] = transpose(weights[i]).dot_product(error_delta[i]).hadamard_product(sigmoid_prime(a[i]));
-
         nabla_w[i] = error_delta[i].dot_product(transpose(a[i]));
     }
 
@@ -159,6 +166,11 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
 
     for(int i = 0; i < epochs; i++){ 
 
+
+        //start clock
+        auto start = std::chrono::steady_clock::now();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+        
         shuffle(training_data);
 
         //initialize prevs and skip loop 0
@@ -182,11 +194,16 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
                 prev_nabla_w[k] = prev_nabla_w[k].add_matrix(nabla_w[k]);
             }
         }
-        int remaining = data_size % batch_size; 
-
+        int remaining = data_size % batch_size;  //flush rest of the remaining batch
         if (remaining == 0) remaining = batch_size; 
-
         update_weights_biases(learning_rate,remaining,prev_nabla_b,prev_nabla_w);
+
+          // Code to measure (e.g., sleeping for 1.5 seconds)
+        
+        //Time keeping
+        auto end = std::chrono::steady_clock::now();
+        std::chrono::duration<double> elapsed = end - start;
+        std::cout << "Elapsed: " << elapsed.count() << " seconds\n"; // Output: ~1.5
 
         std::cout<<" epoch "<<i<<" finished "<<std::endl;
     }
@@ -210,6 +227,37 @@ void Network::update_weights_biases(double learning_rate, int batch_size, std::v
             nabla_w[i].matrix[j] = 0;
         }
     }
+}
+
+int argmax(const Matrix& m) {
+    int max_idx = 0;
+    double max_val = m.matrix[0];
+    for (int i = 1; i < m.size; i++) {
+        if (m.matrix[i] > max_val) {
+            max_val = m.matrix[i];
+            max_idx = i;
+        }
+    }
+    return max_idx;
+}
+
+void Network::evaluate(std::vector<std::pair<Matrix,Matrix>> data){ 
+
+    int size = data.size();
+    double score = 0;
+
+    for(int i =0; i < size; i++){ 
+
+        auto[a,z] = feedforward(data[i].first); 
+        int model_guess = argmax(a.back());
+        int right_ans = argmax(data[i].second);
+        if(model_guess == right_ans){ 
+            score ++; 
+        }
+    } 
+    
+    double final_score = score/size;
+    std::cout<<"Model has an accuracy of: "<<final_score<<std::endl; 
 }
 
 void shuffle(std::vector<std::pair<Matrix,Matrix>>& data){ 

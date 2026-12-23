@@ -57,6 +57,8 @@ struct Network {
 
     void update_weights_biases(double learning_rate, int batch_size, std::vector<Matrix>& nabla_b,std::vector<Matrix>& nabla_w);
 
+    void evaluate(std::vector<std::pair<Matrix,Matrix>> data);
+
     void print_biases_and_weights();
 
 
