@@ -165,7 +165,8 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
 
     for(int i = 0; i < epochs; i++){ 
 
-
+        
+        if(i == (epochs/2)){ learning_rate = learning_rate/2;}
         //start clock
         auto start = std::chrono::steady_clock::now();
         
