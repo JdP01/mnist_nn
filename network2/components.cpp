@@ -125,13 +125,10 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::backpropagation(Mat
     //compute final error 
     std::vector<Matrix> error_delta(num_layers-1);
 
-    //compute partial derivative \partial C / \partial a which can be found with (a - y)
-    Matrix nabla_a_c = a.back().subtract_matrix(y);
-    Matrix sig_prime_z = sigmoid_prime(a.back());// compute sigmoid prime
-    
-    Matrix final_layer_error = nabla_a_c.hadamard_product(sig_prime_z); //full function for error 
+    //compute Cross Entropy error (a - y)
+    Matrix final_error = a.back().subtract_matrix(y); 
 
-    error_delta.back() = final_layer_error;
+    error_delta.back() = final_error;
 
     std::vector<Matrix> nabla_w(num_layers-1); 
 
@@ -166,7 +163,10 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
     for(int i = 0; i < epochs; i++){ 
 
         
-        if(i == (epochs/2)){ learning_rate = learning_rate/2;}
+        //if(i == (epochs/2) or i == ((3*epochs)/4)){
+        //     learning_rate = learning_rate/2;
+        //     std::cout<<"learning rate is now: "<<learning_rate<<std::endl;
+        //    }
         //start clock
         auto start = std::chrono::steady_clock::now();
         
@@ -275,7 +275,6 @@ void shuffle(std::vector<std::pair<Matrix,Matrix>>& data){
 Matrix sigmoid(Matrix &input){ 
 
     int size = input.m * input.n;
-    double e = std::exp(1.0);
 
     Matrix output(input.m,input.n); 
     
