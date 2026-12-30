@@ -94,8 +94,6 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix&
     std::vector<Matrix> z;
     std::vector<Matrix> a;
 
-    Matrix z_i(0,0);
-
     Matrix prev = input;
 
     a.push_back(input);
@@ -104,8 +102,7 @@ std::pair<std::vector<Matrix>, std::vector<Matrix>> Network::feedforward(Matrix&
 
         //need to sum matrices, need to figure out new size for matrix every loop
         
-        z_i = (weights[i].dot_product(prev));
-        z.push_back(z_i.add_matrix(biases[i]));
+        z.push_back((weights[i].dot_product(prev)).add_matrix(biases[i]));
 
         a.push_back(sigmoid(z[i]));
 

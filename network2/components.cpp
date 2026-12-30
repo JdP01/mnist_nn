@@ -163,10 +163,11 @@ void Network::SGD(std::vector<std::pair<Matrix, Matrix>>& training_data, int epo
     for(int i = 0; i < epochs; i++){ 
 
         
-        //if(i == (epochs/2) or i == ((3*epochs)/4)){
-        //     learning_rate = learning_rate/2;
-        //     std::cout<<"learning rate is now: "<<learning_rate<<std::endl;
-        //    }
+        if(i == (epochs/3) or i == ((2*epochs)/3)){
+             learning_rate = learning_rate/2;
+             std::cout<<"learning rate is now: "<<learning_rate<<std::endl;
+            }
+        
         //start clock
         auto start = std::chrono::steady_clock::now();
         

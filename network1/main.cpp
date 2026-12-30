@@ -36,15 +36,21 @@ std::vector<std::pair<Matrix, Matrix>> load_data(const std::string& img_path, co
 
 int main(){ 
     
-    std::vector<std::pair<Matrix,Matrix>> training_data = load_data("./data/train_images.bin","./data/train_labels.bin");
-    std::vector<std::pair<Matrix,Matrix>> test_data = load_data("./data/test_images.bin","./data/test_labels.bin");
+    std::vector<std::pair<Matrix,Matrix>> training_data = load_data("../data/train_images.bin","../data/train_labels.bin");
+    std::vector<std::pair<Matrix,Matrix>> test_data = load_data("../data/test_images.bin","../data/test_labels.bin");
 
     std::cout<<"training data loaded"<<std::endl;
     int epochs = 30;
     int batch_size = 10;
     double learning_rate = 3.0;
 
-    Network net({784,30,10});
+    Network net({784,50,10});
+
+    std::cout<<"Starting Training"<<std::endl;
+    std::cout<<"-----------------"<<std::endl;
+    std::cout<<"Number of Epochs: "<<epochs<<std::endl;
+    std::cout<<"Batch Size: "<<batch_size<<std::endl;
+    std::cout<<"Learning Rate: "<<learning_rate<<std::endl;
 
     //training_data has to be a vector {input_matrix (784), expected_answer_matrix(10)} 
     net.SGD(training_data, epochs, batch_size, learning_rate,test_data);

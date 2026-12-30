@@ -42,9 +42,16 @@ int main(){
     std::cout<<"training data loaded"<<std::endl;
     int epochs = 30;
     int batch_size = 10;
-    double learning_rate = 0.5; //LR = 1.5 -> 97.29% accuracy
+    double learning_rate = 3; //LR = 1.5 -> 97.29% accuracy
 
     Network net({784,100,10});
+
+    std::cout<<"Starting Training"<<std::endl;
+    std::cout<<"-----------------"<<std::endl;
+    std::cout<<"Number of Epochs: "<<epochs<<std::endl;
+    std::cout<<"Batch Size: "<<batch_size<<std::endl;
+    std::cout<<"Learning Rate: "<<learning_rate<<std::endl;
+    
 
     //training_data has to be a vector {input_matrix (784), expected_answer_matrix(10)} 
     net.SGD(training_data, epochs, batch_size, learning_rate,test_data);
