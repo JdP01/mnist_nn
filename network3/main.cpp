@@ -42,7 +42,7 @@ int main(){
     std::cout<<"training data loaded"<<std::endl;
     int epochs = 30;
     int batch_size = 10;
-    double learning_rate = 0.2; //LR = 1.5 -> 97.29% accuracy
+    double learning_rate = 0.2; 
     double lambda = 10;
     Network net({784,100,10});  
 
